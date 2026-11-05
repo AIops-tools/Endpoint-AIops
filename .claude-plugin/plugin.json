@@ -1,9 +1,9 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "endpoint-aiops",
-  "displayName": "Endpoint AIops",
+  "displayName": "Managed Endpoint Operations (IGEL UMS preview)",
   "version": "0.13.0",
-  "description": "Governed managed-endpoint ops — login-storm & drift analysis, 13 MCP tools with audit/budget/undo.",
+  "description": "Maintenance-only managed endpoint operations — 13 MCP tools; live API validation pending.",
   "author": {
     "name": "Wei Zhou",
     "email": "zhouwei008@gmail.com",

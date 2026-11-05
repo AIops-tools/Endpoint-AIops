@@ -1,6 +1,8 @@
 <!-- mcp-name: io.github.AIops-tools/endpoint-aiops -->
 
-# Endpoint AIops
+# Managed Endpoint Operations (IGEL UMS preview)
+
+> **Maintenance status:** Existing users remain supported; new feature promotion is paused until a real endpoint-management deployment validates the generic and IGEL UMS paths. See [verification](docs/VERIFICATION.md).
 
 > **Audit availability:** Real writes require a committed `pending` audit row and stop before contacting the platform if storage is unavailable. Reads and previews may continue with a warning; new audit rows store outcome summaries rather than full responses.
 

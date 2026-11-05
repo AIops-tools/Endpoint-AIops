@@ -1,7 +1,7 @@
 {
   "id": "endpoint-aiops",
-  "name": "Endpoint AIops",
-  "description": "Governed managed-endpoint ops — login-storm & drift analysis, 13 MCP tools with audit/budget/undo.",
+  "name": "Managed Endpoint Operations (IGEL UMS preview)",
+  "description": "Maintenance-only managed endpoint operations — 13 MCP tools; live API validation pending.",
   "skills": [
     "./skills"
   ],
