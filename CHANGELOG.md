@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.13.1 — 2026-11-06
+
+- Clarified the searchable display name to identify the supported products. Install IDs and API behavior are unchanged.
+- Marked this line maintenance-only pending live endpoint-management API validation. Existing installs remain supported.
+
 ## v0.13.0 — 2026-10-30
 
 ### Security and observability (BREAKING)
