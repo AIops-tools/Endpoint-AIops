@@ -35,7 +35,7 @@ Two signature analyses, plus the guarded reads and writes around them:
 
 - **CLI** (`endpoint-aiops ...`): `init`, `overview`, `endpoint list/get/assign-profile/reboot`, `session list/storm`, `drift report/patch`, `secret set/list/rm/migrate/rotate-password`, `doctor`, `mcp`.
 - **MCP server** (`endpoint-aiops mcp` or `endpoint-aiops-mcp`): **13 tools** (10 read, 3 write), every one wrapped with the bundled `@governed_tool` harness.
-- **Encrypted credentials**: the management-server API key lives in an encrypted store `~/.endpoint-aiops/secrets.enc` (Fernet + scrypt) — **never plaintext on disk**. Unlock with a master password from `ENDPOINT_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
+- **Encrypted credentials**: the management-server API key lives in an encrypted store `~/.endpoint-aiops/secrets.enc` (Fernet + scrypt). Unlock with a master password from `ENDPOINT_AIOPS_MASTER_PASSWORD` (MCP/CI) or an interactive prompt (CLI).
 - **Reversibility**: `endpoint_assign_profile` (`high` risk) captures the prior profile and records an inverse "reassign the prior profile" undo descriptor. `endpoint_reboot` (`medium` risk) captures the prior online state for the audit record but declares no undo (a reboot has no safe inverse).
 - **Safety**: state-changing CLI ops (`endpoint assign-profile`, `endpoint reboot`) require double confirmation and support `--dry-run`.
 
@@ -67,10 +67,12 @@ token scoped to a read-only role and the writes fail at the server — the place
 that actually owns the permission.
 
 So there is no read-only switch, no policy file, no approval gate to configure.
-The one thing the tool guarantees is that nothing is silent: **every call, over
-MCP and over the CLI alike, lands an audit row** in `~/.endpoint-aiops/audit.db`,
-and reversible writes still capture their before-state and record an inverse
-where one exists.
+MCP tools and platform CLI commands use the bundled audit path at `~/.endpoint-aiops/audit.db`.
+Real platform writes require a durable pending audit intent before execution;
+an unavailable audit store prevents those writes. An unfinished final update
+remains pending for explicit reconciliation. Read-audit persistence failures
+are reported by audit health and diagnostics. Supported reversible writes
+record an inverse only when the actual prior state is available.
 
 > Each tool declares a `risk_level`, kept in agreement with its `[READ]`/`[WRITE]`
 > documentation tag by a test, and carried into the audit row as a descriptive
@@ -189,7 +191,7 @@ targets:
     dialect: igel-ums        # IMI paths, port 8443, /umsapi/v3, Basic-login auth
     username: ums-admin      # UMS account; the password lives in secrets.enc
     scheme: https            # or 'http' for a reverse-proxied server
-    verify_ssl: false        # self-signed lab UMS only
+    verify_ssl: true           # validate the server certificate
 ```
 
 The `generic` default is **not** an IGEL configuration and never was: IGEL
@@ -235,3 +237,24 @@ Both are recorded as UNKNOWN-pending-live in
 most likely to find wrong and defines the checklist it must cover. If you have a
 UMS and run that checklist, the results are very welcome as an issue. Missing a
 capability or a server dialect? Open an issue or PR — contributions welcome.
+
+## Sensitive credential input
+
+`endpoint-aiops secret set <target>` keeps the existing hidden terminal prompt.
+For automation, provide the credential through redirected standard input:
+
+```bash
+endpoint-aiops secret set primary --stdin < /protected/path/credential.txt
+```
+
+Inject `ENDPOINT_AIOPS_MASTER_PASSWORD` through your existing runtime secret mechanism when
+running noninteractively; stdin carries the target credential, not the master
+password. Input is bounded to 65,536 characters and removes exactly one final
+LF or CRLF, preserving all other whitespace. Protect and manage any source
+file separately. Python text-stream decoding can normalize source line endings.
+`--value` remains compatible but warns on stderr because a
+command-line value can appear in shell history or process listings.
+
+The store encrypts `secrets.enc`; this does not erase legacy `.env`/`.env.migrated`,
+client-configuration files, backups, or other plaintext copies. Review and
+remove those copies under your own retention procedure after verification.

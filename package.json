@@ -1,6 +1,6 @@
 {
   "name": "@zw008/endpoint-aiops",
-  "version": "0.13.2",
+  "version": "0.13.3",
   "description": "Maintenance-only managed endpoint operations — 13 MCP tools; live API validation pending.",
   "private": true,
   "license": "MIT",
