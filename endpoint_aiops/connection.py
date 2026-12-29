@@ -222,12 +222,26 @@ class EndpointConnection:
                 challenge=challenge,
                 auth_scheme=self._auth.name,
             )
-        if not resp.content:
+        read = method.upper() == "GET"
+        if not resp.content and not read:
             return {}
         try:
-            return resp.json()
-        except ValueError:
-            return {}
+            data = resp.json() if resp.content else None
+        except (ValueError, RecursionError):
+            if not read:
+                raise httpx.RemoteProtocolError(
+                    "Invalid write response. Verify the operation before retrying."
+                ) from None
+            raise EndpointApiError(
+                "Invalid JSON response. Check the API endpoint and any proxy or login page.",
+                status_code=resp.status_code, path=path,
+            ) from None
+        if data is None and read:
+            raise EndpointApiError(
+                "Expected JSON data, received an empty or null response.",
+                status_code=resp.status_code, path=path,
+            )
+        return data
 
     def request(self, method: str, path: str, **kwargs: Any) -> Any:
         """Issue a request and return parsed JSON, translating errors centrally."""
