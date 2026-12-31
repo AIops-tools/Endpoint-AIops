@@ -52,7 +52,7 @@ descriptor); `endpoint_reboot` is `risk_level=medium` and has no safe inverse
 (captures the before-state for the audit record, records no undo token).
 
 ### SSL/TLS Verification
-`verify_ssl` defaults to true; disable only for self-signed lab certificates.
+`verify_ssl` defaults to true; trust the issuing CA and keep verification enabled.
 
 ### Prompt-Injection Protection
 All server-returned text (hostnames, usernames, profile ids, session fields) is

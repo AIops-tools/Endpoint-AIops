@@ -139,7 +139,7 @@ endpoint-aiops drift report             # endpoints drifted from the fleet basel
 Run as an MCP server (stdio):
 
 ```bash
-export ENDPOINT_AIOPS_MASTER_PASSWORD=...   # unlock secrets non-interactively
+# Have your launcher inject ENDPOINT_AIOPS_MASTER_PASSWORD before starting this process.
 endpoint-aiops-mcp
 ```
 
